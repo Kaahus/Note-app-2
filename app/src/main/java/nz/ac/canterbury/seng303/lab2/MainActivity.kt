@@ -19,6 +19,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -30,6 +31,7 @@ import nz.ac.canterbury.seng303.lab2.composables.NoteCard
 import nz.ac.canterbury.seng303.lab2.composables.NoteGrid
 import nz.ac.canterbury.seng303.lab2.composables.NoteList
 import nz.ac.canterbury.seng303.lab2.ui.theme.Lab2Theme
+import nz.ac.canterbury.seng303.lab2.viewmodels.CreateNoteViewModel
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +49,7 @@ class MainActivity : ComponentActivity() {
                             navigationIcon = {
                                 IconButton(onClick = { navController.popBackStack() }) {
                                     Icon(
-                                        imageVector = Icons.Default.ArrowBack,
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = "Back"
                                     )
                                 }
@@ -56,6 +58,7 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
+                        val createNoteViewModel: CreateNoteViewModel = viewModel()
                         NavHost(navController = navController, startDestination = "Home") {
                             composable("Home") {
                                 Home(navController = navController)
@@ -76,8 +79,15 @@ class MainActivity : ComponentActivity() {
                                 NoteGrid(navController)
                             }
                             composable("CreateNote") {
-                                CreateNote(navController = navController)
+                                CreateNote(
+                                    navController = navController,
+                                    title = createNoteViewModel.title,
+                                    onTitleChange = {newTitle -> createNoteViewModel.updateTitle(newTitle)},
+                                    content = createNoteViewModel.content,
+                                    onContentChange = {newContent -> createNoteViewModel.updateContent(newContent)}
+                                )
                             }
+
                         }
                     }
                 }

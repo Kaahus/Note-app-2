@@ -1,5 +1,8 @@
 package nz.ac.canterbury.seng303.lab2.models
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Note(
     val id: Int,
     val title: String,

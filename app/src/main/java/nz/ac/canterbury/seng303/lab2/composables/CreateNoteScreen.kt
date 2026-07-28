@@ -11,10 +11,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -24,10 +20,14 @@ import kotlin.random.Random
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateNote(navController: NavController) {
+fun CreateNote(
+    navController: NavController,
+    title: String,
+    onTitleChange: (String) -> Unit,
+    content: String,
+    onContentChange: (String) -> Unit
+) {
     val context = LocalContext.current
-    var title by rememberSaveable { mutableStateOf("") }
-    var content by rememberSaveable { mutableStateOf("") }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -35,7 +35,7 @@ fun CreateNote(navController: NavController) {
     ) {
         OutlinedTextField(
             value = title,
-            onValueChange = {title = it},
+            onValueChange = { onTitleChange(it) },
             label = { Text("Title") },
             modifier = Modifier
                 .fillMaxWidth()
@@ -45,7 +45,7 @@ fun CreateNote(navController: NavController) {
         // Content input
         OutlinedTextField(
             value = content,
-            onValueChange = {content = it},
+            onValueChange = { onContentChange(it) },
             label = { Text("Content") },
             modifier = Modifier
                 .fillMaxWidth()
@@ -68,6 +68,10 @@ fun CreateNote(navController: NavController) {
                 builder.setMessage("Created note: \"${note}\"\nNext lab we'll look into saving things with proper state")
                     .setCancelable(false)
                     .setPositiveButton("Ok") { dialog, id -> /* Run some code on click */
+                        // reset the values for next time
+                        onTitleChange("")
+                        onContentChange("")
+                        // navigate to the notelist page
                         navController.navigate("noteList")
                     }
                     .setNegativeButton("Cancel") { dialog, id ->
